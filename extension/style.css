@@ -1,0 +1,47 @@
+/* Text becomes redaction bars. A very thick strike-through follows every line of text exactly. */
+[data-ds-text],
+[data-ds-text] * {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  text-decoration: line-through 1.05em #111 !important;
+  text-decoration-skip-ink: none !important;
+}
+[data-ds-text] { cursor: pointer !important; }
+[data-ds-text] * { pointer-events: none !important; }
+[data-ds-text] :is(img, svg) { opacity: 0 !important; }
+[data-ds-text]::selection,
+[data-ds-text] *::selection { color: transparent !important; background: transparent !important; }
+
+html[data-ds-dark] :is([data-ds-text], [data-ds-text] *) { text-decoration-color: #6b6b6b !important; }
+[data-ds-armed] :is([data-ds-text], [data-ds-text] *),
+[data-ds-armed][data-ds-text],
+[data-ds-armed][data-ds-text] * { text-decoration-color: #b3261e !important; }
+
+/* Images and video are blurred in place. */
+[data-ds-media] { overflow: hidden !important; cursor: pointer !important; }
+[data-ds-media="static"] { position: relative !important; }
+[data-ds-media] :is(img, video) {
+  filter: blur(28px) saturate(0.6) !important;
+  clip-path: inset(0) !important;
+}
+[data-ds-media] * { pointer-events: none !important; }
+[data-ds-media]::after {
+  content: "Possible spoiler";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font: 600 13px/1.3 system-ui, sans-serif;
+  text-align: center;
+}
+[data-ds-pending] [data-ds-media]::after { content: "Checking image"; }
+[data-ds-armed] [data-ds-media]::after { content: "Click again to show"; background: rgb(140 20 15 / 0.6); }
+
+/* YouTube plays a preview over the thumbnail on hover. */
+html[data-ds-nopreview] ytd-video-preview { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+html[data-ds-nopreview] ytd-video-preview * { visibility: hidden !important; pointer-events: none !important; }

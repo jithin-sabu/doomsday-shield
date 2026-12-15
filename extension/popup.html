@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Doomsday Spoiler Shield</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d9d9d6, #3b3b3b); --soft: light-dark(#5f5f5b, #a5a5a0); }
+  * { box-sizing: border-box; }
+  body { width: 320px; margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; background: light-dark(#fff, #1c1c1c); }
+  h1 { margin: 0; font-size: 16px; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  label { display: block; }
+  label + label, .field { margin-top: 10px; }
+  .row { display: flex; gap: 8px; align-items: baseline; }
+  .field > span { display: block; margin-bottom: 4px; font-weight: 600; }
+  textarea, select, input[type="password"] { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+  select option { color: initial; background: initial; }
+  textarea { height: 84px; resize: vertical; }
+  p { margin: 8px 0 0; color: var(--soft); font-size: 12.5px; }
+  input[type="checkbox"], input[type="radio"] { accent-color: light-dark(#1d6b3a, #58b87c); }
+</style>
+<div class="top">
+  <h1>Doomsday Spoiler Shield</h1>
+  <label class="row"><input type="checkbox" id="enabled"> On</label>
+</div>
+
+<section>
+  <label class="row"><input type="radio" name="mode" value="movie"> Cover anything about the movie</label>
+  <label class="row"><input type="radio" name="mode" value="likely"> Cover text only if it sounds like a spoiler</label>
+  <label class="field"><span>Always cover</span><textarea id="topics" spellcheck="false"></textarea></label>
+  <label class="field"><span>Cover if it also sounds like a spoiler</span><textarea id="related" spellcheck="false"></textarea></label>
+  <p>Separate words with commas.</p>
+</section>
+
+<section>
+  <label class="row"><input type="checkbox" id="aiEnabled"> Check images and text with Claude</label>
+  <p>Sends the text and image of checked posts to Anthropic, using your API key. Harmless posts are uncovered once checked.</p>
+  <div id="ai">
+    <label class="field"><span>API key</span><input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…"></label>
+    <label class="field"><span>What to check</span>
+      <select id="aiScope">
+        <option value="related">Posts the words above pick out</option>
+        <option value="all">Every thumbnail and image</option>
+      </select></label>
+    <label class="field"><span>Model</span>
+      <select id="aiModel">
+        <option value="claude-opus-5-5">Claude Opus 5.5 (most careful)</option>
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
+        <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest)</option>
+      </select></label>
+    <p id="status" role="status"></p>
+  </div>
+</section>
+<script src="rules.js"></script>
+<script src="popup.js"></script>
+</html>
