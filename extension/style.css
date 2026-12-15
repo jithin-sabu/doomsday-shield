@@ -14,9 +14,9 @@
 [data-ds-text] *::selection { color: transparent !important; background: transparent !important; }
 
 html[data-ds-dark] :is([data-ds-text], [data-ds-text] *) { text-decoration-color: #6b6b6b !important; }
-[data-ds-armed] :is([data-ds-text], [data-ds-text] *),
-[data-ds-armed][data-ds-text],
-[data-ds-armed][data-ds-text] * { text-decoration-color: #b3261e !important; }
+html body [data-ds-armed] :is([data-ds-text], [data-ds-text] *),
+html body [data-ds-armed][data-ds-text],
+html body [data-ds-armed][data-ds-text] * { text-decoration-color: #b3261e !important; }
 
 /* Images and video are blurred in place. */
 [data-ds-media] { overflow: hidden !important; cursor: pointer !important; }
@@ -29,18 +29,23 @@ html[data-ds-dark] :is([data-ds-text], [data-ds-text] *) { text-decoration-color
 [data-ds-media]::after {
   content: "Possible spoiler";
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
   z-index: 5;
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  background: rgb(0 0 0 / 0.45);
-  color: #fff;
-  font: 600 13px/1.3 system-ui, sans-serif;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgb(14 15 16 / 0.86);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+  color: #f3f4f5;
+  font: 500 12px/1.35 Onest, system-ui, sans-serif;
+  letter-spacing: -0.005em;
   text-align: center;
+  transform: translate(-50%, -50%);
 }
 [data-ds-pending] [data-ds-media]::after { content: "Checking image"; }
-[data-ds-armed] [data-ds-media]::after { content: "Click again to show"; background: rgb(140 20 15 / 0.6); }
+[data-ds-armed] [data-ds-media]::after { content: "Click again to show"; background: #b3261e; }
 
 /* YouTube plays a preview over the thumbnail on hover. */
 html[data-ds-nopreview] ytd-video-preview { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }

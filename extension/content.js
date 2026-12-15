@@ -254,7 +254,9 @@
     childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["href"],
   });
   chrome.storage.onChanged.addListener((changes) => {
-    if (Object.keys(changes).some((k) => k in DS_DEFAULTS)) load();
+    // A new key means posts that could not be checked before can be checked now.
+    const newKey = changes.apiKey?.newValue?.length > 20;
+    if (newKey || Object.keys(changes).some((k) => k in DS_DEFAULTS)) load();
   });
   load();
 })();
