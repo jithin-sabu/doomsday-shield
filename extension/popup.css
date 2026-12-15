@@ -99,7 +99,7 @@ summary::after {
 
 /* Claude settings */
 #ai { display: grid; gap: 6px; margin-top: 12px; }
-#ai .row > span { color: var(--muted); font-weight: 450; }
+#ai .row > :is(span, label) { color: var(--muted); font-weight: 450; }
 #ai input, select {
   width: 196px;
   height: 28px;
@@ -111,6 +111,24 @@ summary::after {
   font: inherit;
   font-size: 12px;
 }
+.key { display: flex; gap: 6px; width: 196px; }
+.key input { flex: 1; width: auto !important; min-width: 0; }
+.key button {
+  flex: none;
+  min-width: 52px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.key button.quiet { border-color: var(--line); background: var(--raised); color: var(--text); }
+.key button:disabled { opacity: 0.5; cursor: default; }
 select {
   appearance: none;
   padding-right: 22px;

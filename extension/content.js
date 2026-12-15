@@ -12,8 +12,9 @@
     text: [
       "#video-title", "h3 a", "h4", ".metadata-snippet-text", "#expander #content",
       "#content-text", "h1 yt-formatted-string", "#description-inner",
+      'yt-content-metadata-view-model a[href*="/watch"]', // tracks listed under a mix or playlist
     ].join(","),
-    media: "ytd-thumbnail, yt-thumbnail-view-model, ytd-macro-markers-list-item-renderer #thumbnail, #content-attachment",
+    media: "ytd-thumbnail > a#thumbnail, yt-thumbnail-view-model, ytd-macro-markers-list-item-renderer #thumbnail, #content-attachment",
     textParts: (card) => [...card.querySelectorAll(YT.text)],
     mediaParts: (card) => [...card.querySelectorAll(YT.media)],
     image(card) {

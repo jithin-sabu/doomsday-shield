@@ -43,8 +43,13 @@
     <p>Looks inside images and uncovers harmless posts. Sends checked posts to Anthropic, billed to your API key.</p>
 
     <div id="ai" hidden>
-      <label class="row"><span>API key</span>
-        <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <form class="row" id="keyForm">
+        <label for="apiKey">API key</label>
+        <div class="key">
+          <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+          <button id="saveKey">Save</button>
+        </div>
+      </form>
       <label class="row"><span>Check</span>
         <select id="aiScope">
           <option value="related">Posts matching your words</option>

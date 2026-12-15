@@ -54,24 +54,51 @@ function chipList(id, words) {
   render();
 }
 
-function showStatus(status) {
-  const el = $("status");
-  const hasKey = Boolean($("apiKey").value);
-  el.className = !hasKey || !status ? "" : status.ok ? "ok" : "bad";
-  if (!hasKey) el.textContent = "Add an API key to start checking.";
-  else if (!status) el.textContent = "Nothing checked yet.";
-  else el.textContent = status.ok ? "Last check worked." : `Last check failed: ${status.message}.`;
+function ago(time) {
+  const minutes = Math.round((Date.now() - time) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? `${hours} h ago` : `${Math.round(hours / 24)} d ago`;
+}
+
+// What to tell the user about the key and the checks. Returns [colour, words].
+function describe({ typed, savedKey, testing, problem, status }) {
+  if (testing) return ["", "Testing your key…"];
+  if (problem) return ["bad", problem];
+  if (typed !== savedKey) return ["", typed ? "Not saved yet." : "Press Save to remove your key."];
+  if (!savedKey) return ["", "Paste your key, then press Save."];
+  if (!status) return ["", "Key saved. Press Test to try it."];
+  if (!status.ok) return ["bad", `Last check failed: ${status.message}.`];
+  if (status.checked) return ["ok", `Working. ${status.checked} checked, last ${ago(status.at)}.`];
+  return [
+    "ok",
+    $("aiScope").value === "all"
+      ? "Key saved and working. Images are checked as they come on screen."
+      : "Key saved and working. Posts are checked when one matches your words.",
+  ];
 }
 
 (async () => {
   const s = await chrome.storage.local.get({ ...DS_DEFAULTS, apiKey: "", aiStatus: null });
-  let status = s.aiStatus;
+  const key = { savedKey: s.apiKey, testing: false, problem: "", status: s.aiStatus };
+
+  const showKey = () => {
+    const typed = $("apiKey").value.trim();
+    const changed = typed !== key.savedKey;
+    const [colour, words] = describe({ ...key, typed });
+    $("status").className = colour;
+    $("status").textContent = words;
+    $("saveKey").textContent = key.testing ? "Testing" : changed || !typed ? "Save" : "Test";
+    $("saveKey").className = changed ? "" : "quiet";
+    $("saveKey").disabled = key.testing || (!typed && !changed);
+  };
 
   const sync = () => {
     $("main").classList.toggle("off", !$("enabled").checked);
     $("ai").hidden = !$("aiEnabled").checked;
     $("modeHint").textContent = MODE_HINTS[document.querySelector('[name="mode"]:checked').value];
-    showStatus(status);
+    showKey();
   };
 
   for (const id of ["enabled", "aiEnabled"]) {
@@ -80,7 +107,7 @@ function showStatus(status) {
   }
   for (const id of ["aiScope", "aiModel"]) {
     $(id).value = s[id];
-    $(id).addEventListener("change", () => save({ [id]: $(id).value }));
+    $(id).addEventListener("change", () => { save({ [id]: $(id).value }); sync(); });
   }
   for (const radio of document.querySelectorAll('[name="mode"]')) {
     radio.checked = radio.value === s.mode;
@@ -90,14 +117,25 @@ function showStatus(status) {
   chipList("related", s.related);
 
   $("apiKey").value = s.apiKey;
-  $("apiKey").addEventListener("input", () => {
-    status = null;
-    save({ apiKey: $("apiKey").value.trim(), aiStatus: null });
-    sync();
+  $("apiKey").addEventListener("input", () => { key.problem = ""; showKey(); });
+  $("keyForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const typed = $("apiKey").value.trim();
+    key.problem = "";
+    key.testing = true;
+    showKey();
+    // The background script tests and saves it, so closing this popup does not interrupt that.
+    const answer = await chrome.runtime.sendMessage({ type: "saveKey", apiKey: typed }).catch(() => null);
+    key.testing = false;
+    if (!answer) key.problem = "The test did not finish. Try again.";
+    else if (!answer.saved) key.problem = `Not saved. ${answer.message}.`;
+    showKey();
   });
 
   chrome.storage.onChanged.addListener((c) => {
-    if (c.aiStatus) showStatus((status = c.aiStatus.newValue));
+    if (c.apiKey) key.savedKey = c.apiKey.newValue ?? "";
+    if (c.aiStatus) key.status = c.aiStatus.newValue;
+    if (c.apiKey || c.aiStatus) showKey();
   });
   sync();
 })();

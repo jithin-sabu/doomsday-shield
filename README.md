@@ -20,7 +20,7 @@ You can edit both word lists in the extension's popup, or switch to covering tex
 
 ## Optional image check
 
-Keywords can't see what is in a picture. If you add your own [Anthropic API key](https://platform.claude.com/) in the popup, Claude checks the text and image of posts and uncovers the harmless ones. It is off by default.
+Keywords can't see what is in a picture. If you add your own [Anthropic API key](https://platform.claude.com/) in the popup and press **Save**, the extension tries the key once and tells you whether it works. Claude then checks the text and image of posts and uncovers the harmless ones. It is off by default.
 
 When it is on, the text and images of checked posts are sent to Anthropic, including posts from private accounts you follow, and you pay for the usage. Your key is kept in the browser's extension storage and is sent only to Anthropic. With the check off, the extension sends nothing anywhere.
 

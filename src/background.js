@@ -51,8 +51,10 @@ async function loadImage(url) {
   return { type: "image", source: { type: "base64", media_type: type, data: btoa(binary) } };
 }
 
-async function classify(posts) {
-  const { apiKey, aiModel = "claude-opus-5-5" } = await chrome.storage.local.get(["apiKey", "aiModel"]);
+async function classify(posts, testKey) {
+  const saved = await chrome.storage.local.get({ apiKey: "", aiModel: "claude-opus-5-5" });
+  const { aiModel } = saved;
+  const apiKey = testKey ?? saved.apiKey;
   if (!apiKey) throw new Error("No API key saved");
 
   const images = await Promise.all(posts.map((p) => loadImage(p.image).catch(() => null)));
@@ -89,7 +91,37 @@ function explain(error) {
   if (error instanceof Anthropic.AuthenticationError) return "The API key was not accepted";
   if (error instanceof Anthropic.RateLimitError) return "Rate limit reached";
   if (error instanceof Anthropic.APIConnectionError) return "Could not reach the API";
-  return error.message;
+  return (error.error?.error?.message ?? error.message).replace(/\.$/, "");
+}
+
+// Keeps the result of the latest check, and how many posts this key has checked, for the popup.
+let recording = Promise.resolve();
+function record(result, count = 0) {
+  recording = recording.then(async () => {
+    const { aiStatus } = await chrome.storage.local.get("aiStatus");
+    const checked = (aiStatus?.checked ?? 0) + count;
+    await chrome.storage.local.set({ aiStatus: { ...result, checked, at: Date.now() } });
+  });
+  return recording;
+}
+
+// Tries the key on one made-up post. A key that Anthropic rejects is not saved.
+async function saveKey(apiKey) {
+  if (!apiKey) {
+    await chrome.storage.local.set({ apiKey: "", aiStatus: null });
+    return { saved: true };
+  }
+  let result = { ok: true };
+  try {
+    await classify([{ text: "Avengers: Doomsday tickets are on sale now", image: null }], apiKey);
+  } catch (error) {
+    result = { ok: false, message: explain(error) };
+    if (error instanceof Anthropic.AuthenticationError) return { saved: false, message: result.message };
+  }
+  const old = await chrome.storage.local.get("apiKey");
+  if (old.apiKey !== apiKey) await chrome.storage.local.set({ apiKey, aiStatus: null });
+  await record(result);
+  return { saved: true };
 }
 
 let queue = [];
@@ -103,15 +135,19 @@ async function flush() {
   try {
     const results = await classify(batch.map((b) => b.post));
     batch.forEach((b, i) => b.reply(results[i]));
-    chrome.storage.local.set({ aiStatus: { ok: true, at: Date.now() } });
+    record({ ok: true }, batch.length);
   } catch (error) {
     const message = explain(error);
     batch.forEach((b) => b.reply({ error: message }));
-    chrome.storage.local.set({ aiStatus: { ok: false, message, at: Date.now() } });
+    record({ ok: false, message });
   }
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, reply) => {
+  if (message?.type === "saveKey") {
+    saveKey(message.apiKey).then(reply, (error) => reply({ saved: false, message: explain(error) }));
+    return true;
+  }
   if (message?.type !== "classify") return;
   queue.push({ post: { text: message.text, image: message.image }, reply });
   if (queue.length >= BATCH_SIZE) flush();
