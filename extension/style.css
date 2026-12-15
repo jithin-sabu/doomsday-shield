@@ -22,7 +22,7 @@ html body [data-ds-armed][data-ds-text] * { text-decoration-color: #b3261e !impo
 [data-ds-media] { overflow: hidden !important; cursor: pointer !important; }
 [data-ds-media="static"] { position: relative !important; }
 [data-ds-media] :is(img, video) {
-  filter: blur(28px) saturate(0.6) !important;
+  filter: blur(28px) saturate(0.6) brightness(0.74) !important; /* dimmed so the white label reads on bright pictures */
   clip-path: inset(0) !important;
 }
 [data-ds-media] * { pointer-events: none !important; }
@@ -30,22 +30,28 @@ html body [data-ds-armed][data-ds-text] * { text-decoration-color: #b3261e !impo
 [data-ds-media]::after {
   content: "Possible spoiler for" !important;
   position: absolute !important;
-  inset: 50% auto auto 50% !important;
+  inset: 50% 0 auto !important;
   z-index: 2;
   display: flex;
   justify-content: center;
-  width: min(42%, 170px);
   padding: 0 0 calc(min(42%, 170px) * 0.376 + 4px);
-  background: center bottom / 100% auto no-repeat;
+  background: center bottom / min(42%, 170px) auto no-repeat;
   color: #fff;
   font: 600 11px/1.35 Onest, system-ui, sans-serif;
   letter-spacing: -0.005em;
-  text-shadow: 0 0 8px rgb(0 0 0 / 0.75), 0 1px 2px rgb(0 0 0 / 0.7);
   white-space: nowrap;
-  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6)) drop-shadow(0 2px 9px rgb(0 0 0 / 0.55));
-  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.28));
+  transform: translateY(-50%);
 }
 [data-ds-pending] [data-ds-media]::after { content: "Checking for spoilers" !important; }
+/* While a post is being checked, a soft light passes across the words and the logo. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-ds-pending]:not([data-ds-armed]) [data-ds-media]::after {
+    mask: linear-gradient(100deg, rgb(0 0 0 / 0.55) 43%, #000 50%, rgb(0 0 0 / 0.55) 57%) 80% 0 / 300% 100%;
+    animation: ds-checking 2.2s ease-in-out infinite;
+  }
+}
+@keyframes ds-checking { to { mask-position: 20% 0; } }
 [data-ds-armed] [data-ds-media]::after { content: "Click again to show" !important; }
 /* Thumbnails in the playlist panel are about 100px wide. */
 ytd-playlist-panel-video-renderer [data-ds-media]::after { font-size: 8.5px; }
